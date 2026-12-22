@@ -9,6 +9,8 @@ extensão para cupom cambial limpo e DI x IPCA. Fonte: arquivo TaxaSwap da B3.
     python externo.py --baixar   # juros dos EUA, VIX, dólar e petróleo (FRED)
     python focus.py          # expectativas Focus e PTAX (BCB), alguns segundos
     python comparativo.py && python comparativo_focus.py && python premio.py && python externo.py && python avaliar.py   # teste 2012-2026
+    python longo.py          # teste e projeção de 2 a 5 anos
+    python comparar.py       # forward x modelos e risco da posição, 1 a 5 anos
     python prever.py         # projeção de hoje (rotina: baixar_dados, focus, externo --baixar, prever)
 
 ## Conclusões (dados até 21/12/2026)
@@ -39,6 +41,34 @@ extensão para cupom cambial limpo e DI x IPCA. Fonte: arquivo TaxaSwap da B3.
 - Ridge com variáveis externas e prêmio do DI/juro real com spread, VIX e Treasury: não melhoram.
 - Juro americano e câmbio explicam 9% a 25% das variações mensais de cupom e prêmios, no mesmo mês. Explicar não é prever.
 - O spread cupom-EUA é uma medida fraca de risco-Brasil (correlação de 0,3 com o EMBI, encerrado em 2024).
+
+## Horizontes de 2 a 5 anos (`longo.py`)
+- Vencimentos de 12 a 48 meses, modelos fixados antes de ver os resultados. Erro contra o passeio aleatório (vencimentos
+  de 12-24m / 30-48m):
+
+  | Curva e modelo | 2 anos | 3 anos | 4 anos | 5 anos |
+  |---|---|---|---|---|
+  | DI: Diebold-Li AR | -19% / -17% | -24% / -24% | -32% / -31% | -36% / -35% |
+  | DI: média forward+Focus | -14% / -10% | -16% / -13% | -24% / -19% | -24% / -20% |
+  | Cupom: média histórica | -15% / -14% | -24% / -25% | -20% / -24% | -22% / -26% |
+  | Cupom: EUA forward + spread | -8% / -6% | -4% / -3% | 0% / 0% | -4% / 0% |
+  | Juro real: Focus + prêmio médio | -20% / -23% | -18% / -23% | -22% / -21% | -23% / -21% |
+
+- Quanto maior o horizonte, mais pesa a volta à média: nesses prazos o Diebold-Li AR é quase a média histórica.
+- Quase nada é significativo: o teste de 5 anos tem 117 origens, mas só ~3 janelas independentes. O mais firme é o juro
+  real com Focus + prêmio médio (30-48m, p = 0,05 em 3 anos e 0,04 em 4), entre cerca de 150 comparações.
+- O erro segue enorme: no DI em 5 anos, o melhor modelo erra 3,5 a 4,1 p.p. (RMSE). É referência de longo prazo, não projeção.
+- No cupom, o Focus piora muito em todos os horizontes, como já ocorria até 12 meses.
+- O Focus cobre 4 a 5 anos à frente; depois disso repete o último valor. `prever.py` segue só até 12 meses.
+
+## Preço, modelos e risco (`comparar.py`)
+- Para horizontes de 1 a 5 anos e vencimentos de 12, 24 e 48 meses: forward (preço) contra cada modelo, resultado em %
+  se o modelo acertar, histórico da mesma posição desde 2006 (inclusive a pior marcação no caminho) e acerto do sinal
+  desde 2012. Salva `dados/comparar.csv`. Sem custos, margem ou ajuste diário.
+- No DI, o Focus ficou abaixo do forward em 98% a 100% das origens: seguir o Focus foi igual a estar sempre aplicado.
+  Diferença positiva, sozinha, não é sinal; o percentil mostra se ela está grande para o padrão desde 2012.
+- O Diebold-Li AR alternou de lado e acertou 64% a 70% no DI em 3 a 5 anos, mas são só 3 a 5 janelas independentes desde 2012.
+- Ignorar o juro real de 12 meses também aqui, sobretudo no horizonte de 1 ano.
 
 ## Copom e cenários
 - `copom.py`: Selic embutida no DI após cada reunião contra a mediana do Focus. O embutido inclui prêmio
