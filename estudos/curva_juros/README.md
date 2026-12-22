@@ -12,6 +12,7 @@ extensão para cupom cambial limpo e DI x IPCA. Fonte: arquivo TaxaSwap da B3.
     python longo.py          # teste e projeção de 2 a 5 anos
     python comparar.py       # forward x modelos e risco da posição, 1 a 5 anos
     python backtest.py       # o sinal forward x modelo ganha dinheiro no DI?
+    python paises.py         # a mesma regra no México e na Colômbia
     python prever.py         # projeção de hoje (rotina: baixar_dados, focus, externo --baixar, prever)
 
 ## Conclusões (dados até 21/12/2026)
@@ -80,6 +81,22 @@ extensão para cupom cambial limpo e DI x IPCA. Fonte: arquivo TaxaSwap da B3.
   2012-18: de 2019 a 2026 o Sharpe é -0,04 (1 mês) e -0,08 (3 meses).
 - O acerto do Diebold-Li em 3 a 5 anos (`comparar.py`) não aparece em posições curtas.
 - Não inclui margem, liquidez nem custo de rolar para manter o prazo. CDI aproximado pelo vértice de 1 dia da curva.
+
+## A mesma regra no México e na Colômbia (`paises.py`)
+- Critério fixado antes: ganhar além de "sempre aplicado" nos dois países, inclusive de 2019 em diante. **Reprovada.**
+
+  | País (posse de 1 mês) | Período | Sharpe | 2019-26 | Alfa, bps/ano (t) | Sempre aplicado |
+  |---|---|---|---|---|---|
+  | Brasil (Focus) | 2012-26 | 0,41 | -0,04 | 45 (1,5) | 0,11 |
+  | México (Banxico) | 2012-26 | 0,64 | 0,63 | 45 (2,5) | 0,05 |
+  | Colômbia (BanRep) | 2016-26 | -0,26 | -0,26 | -30 (-1,2) | -0,02 |
+
+- México: resiste a 16 pregões de atraso na execução e ao uso de preços dos próprios títulos. Um país em três não basta.
+- Colômbia: com 3 meses de posse é pior (Sharpe -0,52). O forward ficou acima da pesquisa em 100% dos dias, então o
+  percentil só mede se a diferença está maior que antes, e ela seguiu aumentando em 2021-22.
+- Não reajustar percentis, prazos ou países para fazer a regra passar.
+- As pesquisas vão menos longe que o Focus: 8 trimestres no México e 11 a 24 meses na Colômbia. `dados_paises.zip` traz as
+  séries já tratadas; a limpeza dos arquivos brutos (cupons e Cetes com taxa zero no México) não está no repositório.
 
 ## Copom e cenários
 - `copom.py`: Selic embutida no DI após cada reunião contra a mediana do Focus. O embutido inclui prêmio
