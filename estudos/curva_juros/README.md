@@ -11,6 +11,7 @@ extensão para cupom cambial limpo e DI x IPCA. Fonte: arquivo TaxaSwap da B3.
     python comparativo.py && python comparativo_focus.py && python premio.py && python externo.py && python avaliar.py   # teste 2012-2026
     python longo.py          # teste e projeção de 2 a 5 anos
     python comparar.py       # forward x modelos e risco da posição, 1 a 5 anos
+    python backtest.py       # o sinal forward x modelo ganha dinheiro no DI?
     python prever.py         # projeção de hoje (rotina: baixar_dados, focus, externo --baixar, prever)
 
 ## Conclusões (dados até 21/12/2026)
@@ -69,6 +70,16 @@ extensão para cupom cambial limpo e DI x IPCA. Fonte: arquivo TaxaSwap da B3.
   Diferença positiva, sozinha, não é sinal; o percentil mostra se ela está grande para o padrão desde 2012.
 - O Diebold-Li AR alternou de lado e acertou 64% a 70% no DI em 3 a 5 anos, mas são só 3 a 5 janelas independentes desde 2012.
 - Ignorar o juro real de 12 meses também aqui, sobretudo no horizonte de 1 ano.
+
+## Backtest do sinal no DI (`backtest.py`)
+- Posse de 1 e 3 meses, DI de 12, 24 e 48 meses com o mesmo DV01, 1 bp por ponta, 2012-2026 (~176 meses). Regras fixadas
+  antes: aplicado se a diferença forward - modelo está no percentil 70 ou acima, tomado se no 30 ou abaixo.
+- **Não há evidência suficiente para operar.** Sharpe da regra principal (1 mês): Focus 0,41, Focus + prêmio médio 0,10,
+  Diebold-Li -0,09, contra 0,11 de estar sempre aplicado. O erro-padrão é 0,26.
+- Focus é o único candidato (0,51 com 3 meses; p = 0,04 isolado e 0,09 corrigido pelos 18 casos), mas todo o ganho vem de
+  2012-18: de 2019 a 2026 o Sharpe é -0,04 (1 mês) e -0,08 (3 meses).
+- O acerto do Diebold-Li em 3 a 5 anos (`comparar.py`) não aparece em posições curtas.
+- Não inclui margem, liquidez nem custo de rolar para manter o prazo. CDI aproximado pelo vértice de 1 dia da curva.
 
 ## Copom e cenários
 - `copom.py`: Selic embutida no DI após cada reunião contra a mediana do Focus. O embutido inclui prêmio

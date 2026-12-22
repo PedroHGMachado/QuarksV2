@@ -55,6 +55,7 @@ python baixar_dados.py && python focus.py && python externo.py --baixar && pytho
 | `comparativo.py`, `comparativo_focus.py` | Teste dos modelos, sem e com o Focus |
 | `longo.py` | Teste e projeção em horizontes de 2 a 5 anos |
 | `comparar.py` | Forward contra os modelos e risco histórico da posição, de 1 a 5 anos |
+| `backtest.py` | Backtest do sinal forward x modelo no DI, com posse de 1 e 3 meses |
 | `premio.py` | Prêmio de prazo variável (Focus e ACM) |
 | `avaliar.py` | RMSE, Diebold-Mariano e Model Confidence Set |
 | `prever.py` | Projeção atual, com o erro histórico de cada previsão |
